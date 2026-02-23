@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 420px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .container {
+      background: white;
+      border-radius: 0;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      padding: 20px;
+      color: white;
+    }
+    
+    h2 {
+      font-size: 18px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    
+    .content {
+      padding: 20px;
+    }
+    
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #2d3748;
+      font-size: 13px;
+    }
+    
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 2px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    
+    .helper {
+      font-size: 11px;
+      color: #718096;
+      margin-top: 4px;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn-secondary {
+      background: #64748b;
+      color: white;
+      margin-top: 8px;
+    }
+    
+    .btn-success {
+      background: #10b981;
+      color: white;
+      margin-top: 8px;
+    }
+    
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+      margin-top: 8px;
+    }
+    
+    .recording-view {
+      display: none;
+    }
+    
+    .status {
+      background: #10b981;
+      color: white;
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .recording-dot {
+      width: 8px;
+      height: 8px;
+      background: white;
+      border-radius: 50%;
+      animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.2); }
+    }
+    
+    .info-grid {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 16px;
+      background: #f7fafc;
+      padding: 12px;
+      border-radius: 6px;
+    }
+    
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    
+    .info-label {
+      color: #64748b;
+      font-weight: 500;
+    }
+    
+    .info-value {
+      color: #1a202c;
+      font-weight: 600;
+      font-family: monospace;
+    }
+    
+    .btn-group {
+      display: grid;
+      gap: 8px;
+    }
+    
+    .required {
+      color: #ef4444;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h2>🎬 TestEnsure Recorder</h2>
+      <div class="subtitle">Professional test automation recorder</div>
+    </div>
+    
+    <!-- Setup View -->
+    <div id="setupView" class="content">
+      <div class="form-group">
+        <label>Recording Mode <span class="required">*</span></label>
+        <div style="display: flex; gap: 16px; margin-bottom: 12px;">
+          <label style="display: flex; align-items: center; gap: 6px; font-weight: normal; cursor: pointer;">
+            <input type="radio" name="recordingMode" value="new" id="newSuiteRadio" checked>
+            <span>New Suite</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 6px; font-weight: normal; cursor: pointer;">
+            <input type="radio" name="recordingMode" value="existing" id="existingSuiteRadio">
+            <span>Add to Existing</span>
+          </label>
+        </div>
+      </div>
+      
+      <!-- Existing Suite Selector (Hidden by default) -->
+      <div class="form-group" id="existingSuiteGroup" style="display: none;">
+        <label>Select Existing Suite <span class="required">*</span></label>
+        <select id="existingSuiteSelect">
+          <option value="">-- Select a suite --</option>
+        </select>
+        <div class="helper">Add new test case to selected suite</div>
+      </div>
+      
+      <!-- New Suite Fields (Shown by default) -->
+      <div id="newSuiteFields">
+      <div class="form-group">
+        <label>Suite Name <span class="required">*</span></label>
+        <input type="text" id="suiteNameInput" placeholder="e.g., PLN_018_GeneratePlanning">
+        <div class="helper">Unique identifier for your test suite</div>
+      </div>
+      
+      <div class="form-group">
+        <label>Suite Description <span class="required">*</span></label>
+        <textarea id="suiteDescInput" placeholder="e.g., Planning module tests"></textarea>
+        <div class="helper">Brief description of test suite purpose</div>
+      </div>
+      
+      <div class="form-group">
+        <label>Business Process</label>
+        <input type="text" id="businessProcessInput" placeholder="e.g., Planning">
+        <div class="helper">Optional - defaults to suite description</div>
+      </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Test Case Title <span class="required">*</span></label>
+        <input type="text" id="firstTCInput" placeholder="e.g., Validate Login Functionality">
+        <div class="helper">Will be auto-numbered as TC_001, TC_002...</div>
+      </div>
+      
+      <div class="form-group">
+        <label>Tags</label>
+        <input type="text" id="tagsInput" placeholder="e.g., SmokeTest, P1, Critical">
+        <div class="helper">Comma-separated (optional)</div>
+      </div>
+      
+      <div class="form-group">
+        <label>Priority</label>
+        <select id="prioritySelect">
+          <option value="P1">P1 - Critical</option>
+          <option value="P2">P2 - High</option>
+          <option value="P3">P3 - Medium</option>
+          <option value="P4">P4 - Low</option>
+        </select>
+      </div>
+      
+      <button class="btn btn-primary" id="startBtn">🎬 Start Recording</button>
+      <button class="btn btn-secondary" id="viewDashboardBtn">📊 View Dashboard</button>
+      <!-- <button id="openDashboard">📊 Open Dashboard</button> -->
+    </div>
+    
+    <!-- Recording View -->
+    <div id="recordingView" class="content recording-view">
+      <div class="status">
+        <div class="recording-dot"></div>
+        <span>Recording Active</span>
+      </div>
+      
+      <div class="info-grid">
+        <div class="info-row">
+          <span class="info-label">Suite:</span>
+          <span class="info-value" id="suiteNameDisplay">-</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Current TC:</span>
+          <span class="info-value" id="currentTCDisplay">-</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">Steps:</span>
+          <span class="info-value" id="stepsCount">0</span>
+        </div>
+      </div>
+      
+      <div class="btn-group">
+        <button class="btn btn-success" id="addTestCaseBtn">➕ Add New Test Case</button>
+        <button class="btn btn-secondary" id="viewLocatorsBtn">🔑 View Locators</button>
+        <button class="btn btn-secondary" id="viewDashboardBtn2">📊 Dashboard</button>
+        <button class="btn btn-danger" id="stopBtn">⏹ Stop Recording</button>
+      </div>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

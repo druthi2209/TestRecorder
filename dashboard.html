@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>TestEnsure Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">🎯 TestEnsure</div>
+      <div class="header-meta">
+        <span>Suite: <b id="suiteName">—</b></span>
+        <span class="sep">|</span>
+        <span>Tests: <b id="tcCount">0</b></span>
+        <span class="sep">|</span>
+        <span>Steps: <b id="stepCount">0</b></span>
+        <span class="sep">|</span>
+        <span id="ollamaStatus" class="ollama-badge">⏳ Checking AI...</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-outline" id="refreshBtn">🔄 Refresh</button>
+      <button class="btn btn-export" id="exportBtn">💾 Export JSON</button>
+    </div>
+  </div>
+
+  <div class="action-bar">
+    <button class="btn btn-primary" id="analyzeXPathsBtn">🔍 Analyze XPaths</button>
+    <button class="btn btn-ai" id="aiImproveBtn">✨ Improve with AI (GPT-4o)</button>
+    <button class="btn btn-secondary" id="addSleepsBtn">⏱ Add Sleeps</button>
+    <button class="btn btn-secondary" id="addValidationsBtn">✅ Add Validations</button>
+    <button class="btn btn-secondary" id="validateXPathsBtn">🔍 Check XPath Quality</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card green"><div class="stat-num" id="goodCount">0</div><div class="stat-lbl">✅ Good XPaths</div></div>
+    <div class="stat-card yellow"><div class="stat-num" id="medCount">0</div><div class="stat-lbl">⚠️ Medium XPaths</div></div>
+    <div class="stat-card red"><div class="stat-num" id="badCount">0</div><div class="stat-lbl">❌ Bad XPaths</div></div>
+    <div class="stat-card blue"><div class="stat-num" id="qualityPct">—</div><div class="stat-lbl">📊 Overall Quality</div></div>
+  </div>
+
+  <div class="tabs-row" id="tabsRow"></div>
+
+  <div class="table-wrap">
+    <table class="main-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Action</th><th>Element Name</th>
+          <th>XPath</th><th>Quality</th><th>Wait(ms)</th>
+          <th>Description</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div style="font-size:48px">📋</div>
+      <h3>No steps recorded yet</h3>
+      <p>Record a test then click Refresh.</p>
+    </div>
+  </div>
+
+  <!-- AI MODAL -->
+  <div class="modal-backdrop" id="aiModal" style="display:none">
+    <div class="modal">
+      <div class="modal-head">
+        <span>✨ AI Improvement — GPT-4o</span>
+        <button class="modal-close" data-close-modal="aiModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="aiLoading" style="text-align:center;padding:40px">
+          <div class="spinner"></div>
+          <p id="aiLoadingText" style="margin-top:16px;color:#64748b">Analyzing with GPT-4o...</p>
+        </div>
+        <div id="aiResult" style="display:none">
+          <div class="improvements-box" id="improvementsBox"></div>
+          <div class="diff-grid">
+            <div class="diff-col"><div class="diff-label">⬅ Before</div><pre id="diffBefore"></pre></div>
+            <div class="diff-col"><div class="diff-label green-label">✅ After</div><pre id="diffAfter"></pre></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot" id="aiModalFoot" style="display:none">
+        <button class="btn btn-secondary" data-close-modal="aiModal">Discard</button>
+        <button class="btn btn-ai" id="aiApplyBtn">✅ Apply Improvements</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal-backdrop" id="editModal" style="display:none">
+    <div class="modal">
+      <div class="modal-head">
+        <span>✏️ Edit Step</span>
+        <button class="modal-close" data-close-modal="editModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label">Element Name</label>
+        <input type="text" id="editName" class="field-input">
+        <label class="field-label">XPath</label>
+        <input type="text" id="editXPath" class="field-input mono">
+        <div class="xpath-test-row">
+          <button class="btn btn-secondary" id="testXPathBtn">🔍 Test on Page</button>
+          <span id="xpathTestResult"></span>
+        </div>
+        <label class="field-label">Description</label>
+        <textarea id="editDesc" class="field-input" rows="3"></textarea>
+        <label class="field-label">Wait Time (ms)</label>
+        <input type="number" id="editWait" class="field-input" value="0">
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" data-close-modal="editModal">Cancel</button>
+        <button class="btn btn-ai" id="editSaveBtn">💾 Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" style="display:none"></div>
+  <script src="dashboard.js"></script>
+</body>
+</html>

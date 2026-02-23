@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>🔑 Locators Manager</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 20px;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      padding: 20px 24px;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    
+    h1 {
+      font-size: 24px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .btn-close {
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    
+    .btn-close:hover {
+      background: rgba(255,255,255,0.3);
+    }
+    
+    .summary {
+      background: #1e293b;
+      padding: 16px 24px;
+      display: flex;
+      gap: 24px;
+      border-left: 1px solid #334155;
+      border-right: 1px solid #334155;
+    }
+    
+    .summary-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+    
+    .summary-label {
+      color: #94a3b8;
+    }
+    
+    .summary-value {
+      color: #f1f5f9;
+      font-weight: 600;
+      font-family: monospace;
+    }
+    
+    .quality-badge {
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    
+    .quality-good {
+      background: #10b981;
+      color: white;
+    }
+    
+    .quality-medium {
+      background: #f59e0b;
+      color: white;
+    }
+    
+    .quality-bad {
+      background: #ef4444;
+      color: white;
+    }
+    
+    .table-container {
+      background: #1e293b;
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    
+    thead {
+      background: #334155;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    
+    th {
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 600;
+      color: #f1f5f9;
+      border-bottom: 2px solid #475569;
+    }
+    
+    td {
+      padding: 12px 16px;
+      font-size: 13px;
+      border-bottom: 1px solid #334155;
+      color: #cbd5e1;
+    }
+    
+    tbody tr:hover {
+      background: #0f172a;
+    }
+    
+    .property-name {
+      font-family: 'Courier New', monospace;
+      color: #a78bfa;
+      font-weight: 600;
+    }
+    
+    .value {
+      font-family: 'Courier New', monospace;
+      color: #34d399;
+    }
+    
+    .xpath {
+      font-family: 'Courier New', monospace;
+      color: #94a3b8;
+      font-size: 12px;
+      max-width: 400px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    
+    .type {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: #1e40af;
+      color: white;
+      text-transform: uppercase;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #64748b;
+    }
+    
+    .guide {
+      background: #1e293b;
+      margin-top: 20px;
+      padding: 16px 24px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    
+    .guide h3 {
+      font-size: 16px;
+      margin-bottom: 12px;
+      color: #f1f5f9;
+    }
+    
+    .guide p {
+      color: #94a3b8;
+      font-size: 13px;
+      line-height: 1.6;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🔑 Locators Manager</h1>
+    <button class="btn-close" onclick="window.close()">✕ Close</button>
+  </div>
+  
+  <div class="summary" id="summary">
+    <div class="summary-item">
+      <span class="summary-label">Total Steps:</span>
+      <span class="summary-value" id="totalSteps">0</span>
+    </div>
+    <div class="summary-item">
+      <span class="summary-label">✅ Good:</span>
+      <span class="summary-value" id="goodCount">0</span>
+    </div>
+    <div class="summary-item">
+      <span class="summary-label">⚠️ Medium:</span>
+      <span class="summary-value" id="mediumCount">0</span>
+    </div>
+    <div class="summary-item">
+      <span class="summary-label">❌ Bad:</span>
+      <span class="summary-value" id="badCount">0</span>
+    </div>
+    <div class="summary-item">
+      <span class="summary-label">Quality Score:</span>
+      <span class="summary-value" id="qualityScore">0%</span>
+    </div>
+  </div>
+  
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>TC</th>
+          <th>Step</th>
+          <th>Property Name</th>
+          <th>XPath</th>
+          <th>Type</th>
+          <th>Value</th>
+          <th>Params</th>
+          <th>Quality</th>
+        </tr>
+      </thead>
+      <tbody id="locatorsTable">
+        <tr>
+          <td colspan="8">
+            <div class="empty-state">
+              <p>🎬 Start recording to see locators here in real-time</p>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  
+  <div class="guide">
+    <h3>📝 XPath Quality Guide</h3>
+    <p><span class="quality-badge quality-good">✅ Good</span> Uses stable attributes (@id, @name, @data-testid, @placeholder) or short text-based paths</p>
+    <p><span class="quality-badge quality-medium">⚠️ Medium</span> Uses classes or role attributes, may need updating if UI changes</p>
+    <p><span class="quality-badge quality-bad">❌ Bad</span> Uses multiple numeric indices (e.g., div[2]/ul[4]/div[3]), very fragile and will break easily</p>
+  </div>
+  
+  <script src="locators.js"></script>
+</body>
+</html>
